@@ -1,0 +1,604 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Maximize, Minimize, Play, BookOpen, Target, 
+  Map, Award, ArrowLeft, CheckCircle, Lock, Unlock, 
+  User, School, Send, Lightbulb
+} from 'lucide-react';
+
+// --- DATA SOAL & MATERI ---
+const MATERI = [
+  {
+    id: 'prisma',
+    title: 'Prisma',
+    content: 'Prisma adalah bangun ruang yang memiliki bidang alas dan bidang atas yang sejajar dan kongruen. Jaring-jaring prisma terdiri dari dua bangun datar yang kongruen (alas dan tutup) dan beberapa persegi panjang sebagai sisi tegaknya.',
+    visual: 'Membuka prisma segitiga: 2 segitiga dan 3 persegi panjang.'
+  },
+  {
+    id: 'tabung',
+    title: 'Tabung',
+    content: 'Tabung adalah prisma dengan alas berbentuk lingkaran. Jaring-jaring tabung terdiri dari dua buah lingkaran (alas dan tutup) yang kongruen, serta sebuah persegi panjang yang merupakan selimut tabung jika direntangkan.',
+    visual: 'Membuka tabung: 2 lingkaran sejajar dan 1 persegi panjang panjang (keliling alas = panjang persegi panjang).'
+  },
+  {
+    id: 'limas',
+    title: 'Limas',
+    content: 'Limas adalah bangun ruang yang memiliki alas berbentuk segi-n dan sisi-sisi tegak berbentuk segitiga yang bertemu pada satu titik puncak. Jaring-jaringnya berupa satu poligon (alas) dan beberapa segitiga (sisi tegak) yang mengelilinginya.',
+    visual: 'Membuka limas segiempat: 1 persegi di tengah, dikelilingi 4 segitiga yang menempel pada sisinya.'
+  },
+  {
+    id: 'kerucut',
+    title: 'Kerucut',
+    content: 'Kerucut adalah bangun ruang limas dengan alas berbentuk lingkaran. Jaring-jaring kerucut terdiri dari sebuah lingkaran sebagai alas dan sebuah juring lingkaran sebagai selimutnya.',
+    visual: 'Membuka kerucut: 1 lingkaran kecil (alas) dan 1 juring lingkaran besar (selimut).'
+  }
+];
+
+const TANTANGAN = {
+  1: {
+    title: 'Level 1: Dasar Pembentukan (Prisma & Tabung)',
+    soal: {
+      mudah: {
+        pertanyaan: "Andi mencoba membuat kotak pensil berbentuk balok (prisma segiempat). Ia memotong karton menjadi 6 buah persegi panjang, namun saat dirakit, ada sisi yang berlubang dan ada yang bertumpuk. Kesalahan apa yang kemungkinan besar dilakukan Andi saat membuat jaring-jaringnya?",
+        kunci: "Andi tidak memperhatikan pasangan sisi yang berhadapan. Balok harus memiliki 3 pasang sisi yang berhadapan dan kongruen. Jika ia memotong 6 ukuran secara acak tanpa memperhatikan posisi dan pasangan sisi, bangun ruang tidak akan tertutup sempurna."
+      },
+      sedang: {
+        pertanyaan: "Sebuah perusahaan minuman ingin mencetak label kertas yang menutupi seluruh selimut kaleng (tabung) tanpa celah dan tanpa tumpah tindih. Jika jari-jari alas kaleng adalah 'r' dan tingginya 't', bagaimana kamu mendeskripsikan bentuk dan ukuran label tersebut secara spesifik?",
+        kunci: "Bentuk label harus berupa persegi panjang. Lebar persegi panjang tersebut sama dengan tinggi tabung (t), sedangkan panjangnya harus sama persis dengan keliling alas tabung (2 × π × r) agar tepat bertemu ujung ke ujung tanpa celah."
+      },
+      sulit: {
+        pertanyaan: "Pak Budi memotong sebuah kaleng silinder lurus ke bawah pada selimutnya, lalu meratakannya menjadi persegi panjang. Jika ia memotongnya secara diagonal (miring) dari ujung atas ke ujung bawah selimut, bangun datar apa yang akan terbentuk saat diratakan? Berikan analisismu!",
+        kunci: "Bangun datar yang terbentuk tetap akan berupa jajar genjang. Ketika selimut tabung dipotong miring, garis lurus alas dan tutup tetap sejajar, namun sisi yang dipotong miring akan membentuk sisi miring pada bidang datar, menghasilkan jajar genjang, yang luasnya tetap sama dengan luas selimut tabung."
+      }
+    }
+  },
+  2: {
+    title: 'Level 2: Tantangan Puncak (Limas & Kerucut)',
+    soal: {
+      mudah: {
+        pertanyaan: "Siti menggambar sebuah persegi dan menempelkan 4 segitiga sembarang di setiap sisi persegi tersebut. Apakah gambar Siti selalu bisa dirakit menjadi sebuah limas segiempat? Jelaskan alasannya!",
+        kunci: "Tidak selalu. Agar bisa dirakit menjadi limas yang sempurna, tinggi segitiga pada sisi tegak harus disesuaikan agar ujung-ujung keempat segitiga tersebut dapat bertemu di satu titik (titik puncak) ketika dilipat."
+      },
+      sedang: {
+        pertanyaan: "Kamu ditugaskan membuat topi ulang tahun berbentuk kerucut dari selembar kertas karton berbentuk lingkaran penuh. Apa langkah-langkah presisi untuk mengubah satu lingkaran penuh menjadi sebuah topi kerucut yang pas di kepala?",
+        kunci: "Langkah-langkah: 1. Gunting lingkaran tersebut dari tepi menuju titik pusat (membentuk jari-jari). 2. Singkirkan sebagian juring dari lingkaran (sudut pusat juring disesuaikan dengan keliling alas kepala yang diinginkan). 3. Satukan kedua ujung jari-jari hasil potongan untuk membentuk selimut kerucut."
+      },
+      sulit: {
+        pertanyaan: "Dua buah kerucut memiliki tinggi yang sama, tetapi kerucut A memiliki jari-jari alas dua kali lipat kerucut B. Apakah juring pembuat selimut kerucut A memiliki sudut pusat dua kali lipat juring selimut kerucut B? Buktikan dengan penalaran logis!",
+        kunci: "Tidak. Hubungan antara jari-jari alas (r), garis pelukis (s), dan sudut pusat (θ) adalah: Panjang busur juring = Keliling alas (2πr) = (θ/360) × 2πs. Karena tinggi sama dan r berbeda, s juga akan berbeda secara non-linear (berdasarkan Teorema Pythagoras). Oleh karena itu, sudut pusat tidak akan meningkat tepat dua kali lipat."
+      }
+    }
+  },
+  3: {
+    title: 'Level 3: Master Bangun Ruang (Gabungan)',
+    soal: {
+      mudah: {
+        pertanyaan: "Jika kamu menggabungkan alas sebuah jaring-jaring kubus terbuka dengan alas jaring-jaring limas segiempat terbuka, bangun ruang apa yang akan terbentuk dan bagaimana karakteristik bentuk barunya?",
+        kunci: "Akan terbentuk bangun ruang gabungan berupa 'Rumah' atau menara beratap piramida. Karakteristiknya: Tidak memiliki tutup datar di bagian atas karena telah tergantikan oleh sisi-sisi miring limas. Memiliki 4 sisi tegak dari kubus dan 4 sisi miring dari limas yang bertemu di satu puncak."
+      },
+      sedang: {
+        pertanyaan: "Kamu memiliki satu lembar karton A4 (21x29.7 cm). Rancanglah strategi jaring-jaring untuk membuat wadah berbentuk prisma segitiga dengan volume sebesar mungkin. Aspek apa yang harus paling kamu optimalkan?",
+        kunci: "Untuk memaksimalkan volume, kita perlu mengoptimalkan luas alas (segitiga) dan tinggi prisma. Karena karton terbatas, membaginya dengan perbandingan optimal antara panjang untuk sisi tegak dan sisa kertas untuk tutup/alas segitiga sangat penting. Meminimalisir 'sisa potongan' (waste) pada kertas adalah kunci."
+      },
+      sulit: {
+        pertanyaan: "Sebuah tenda kemah berbentuk prisma segitiga. Jika tenda tersebut dirobohkan dan kain terpalnya dibentangkan sepenuhnya (termasuk alas, sisi tegak, dan pintu), gambarkan (secara deskriptif) bentuk utuh jaring-jaring tersebut. Bagaimana cara terbaik melipatnya kembali agar tidak kusut?",
+        kunci: "Bentuk jaring-jaringnya: Sebuah persegi panjang besar (terdiri dari 2 sisi atap miring dan 1 sisi alas yang bersambung), dengan dua buah segitiga (pintu depan dan belakang) menempel pada sisi alas/atap. Cara melipat terbaik: Lipat segitiga depan dan belakang ke bagian dalam persegi panjang, lalu gulung perlahan dari satu ujung persegi panjang ke ujung lainnya mengikuti arah lipatan."
+      }
+    }
+  }
+};
+
+export default function App() {
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [currentPage, setCurrentPage] = useState('intro'); // intro, home, tujuan, materi, petualangan, asesmen
+  const [userData, setUserData] = useState({ name: '', school: '' });
+  
+  // Progress tracker: true means completed
+  const [progress, setProgress] = useState({
+    1: { mudah: false, sedang: false, sulit: false },
+    2: { mudah: false, sedang: false, sulit: false },
+    3: { mudah: false, sedang: false, sulit: false }
+  });
+
+  const [activeChallenge, setActiveChallenge] = useState(null); // { level: 1, diff: 'mudah' }
+  const [jawabanUser, setJawabanUser] = useState('');
+  const [showPembahasan, setShowPembahasan] = useState(false);
+
+  // --- FULLSCREEN HANDLER ---
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch((err) => {
+        console.error(`Error attempting to enable fullscreen: ${err.message}`);
+      });
+      setIsFullscreen(true);
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+        setIsFullscreen(false);
+      }
+    }
+  };
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
+
+  // --- PROGRESS CALCULATIONS ---
+  const calculateTotalProgress = () => {
+    let completed = 0;
+    let total = 9; // 3 levels * 3 diff
+    Object.values(progress).forEach(level => {
+      if(level.mudah) completed++;
+      if(level.sedang) completed++;
+      if(level.sulit) completed++;
+    });
+    return Math.round((completed / total) * 100);
+  };
+
+  const isLevelUnlocked = (levelNumber) => {
+    if (levelNumber === 1) return true;
+    const prevLevel = progress[levelNumber - 1];
+    return prevLevel.mudah && prevLevel.sedang && prevLevel.sulit;
+  };
+
+  const handleKumpulkanJawaban = () => {
+    if(jawabanUser.trim() === '') return;
+    
+    // Mark progress as true
+    setProgress(prev => ({
+      ...prev,
+      [activeChallenge.level]: {
+        ...prev[activeChallenge.level],
+        [activeChallenge.diff]: true
+      }
+    }));
+    setShowPembahasan(true);
+  };
+
+  const backToPetualanganMenu = () => {
+    setActiveChallenge(null);
+    setJawabanUser('');
+    setShowPembahasan(false);
+  };
+
+  // --- COMPONENTS ---
+  
+  const IntroScreen = () => (
+    <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-blue-500 to-indigo-700 text-white p-8">
+      <div className="bg-white text-gray-800 p-8 rounded-3xl shadow-2xl max-w-4xl w-full text-center">
+        <h1 className="text-4xl font-extrabold mb-4 text-blue-600">Halo, Anak Hebat!</h1>
+        <div className="flex flex-col md:flex-row items-center gap-6 mb-8 text-left bg-blue-50 p-6 rounded-2xl border-2 border-blue-200">
+          <div className="w-32 h-32 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0 border-4 border-white shadow-lg overflow-hidden">
+            <span className="text-5xl">👨‍🏫</span>
+          </div>
+          <div>
+            <p className="text-xl italic font-medium text-gray-700 mb-2">
+              "Selamat datang di MPI Matematika! Saya Pak Harno. Hari ini kita akan bermain, berimajinasi, dan menantang logika kita dalam membuat Jaring-jaring Bangun Ruang. Jangan takut salah, karena dari kesalahan kita belajar menjadi lebih baik. Mari berpetualang!"
+            </p>
+            <p className="font-bold text-blue-800">- Pak Harno, Guru Matematika Anda</p>
+          </div>
+        </div>
+        
+        <div className="flex flex-col gap-4 max-w-md mx-auto">
+          <div className="relative">
+            <User className="absolute left-4 top-4 text-gray-400" />
+            <input 
+              type="text" 
+              placeholder="Masukkan Nama Lengkapmu" 
+              className="w-full pl-12 pr-4 py-4 rounded-xl border-2 border-gray-300 focus:border-blue-500 focus:outline-none text-lg"
+              value={userData.name}
+              onChange={(e) => setUserData({...userData, name: e.target.value})}
+            />
+          </div>
+          <div className="relative">
+            <School className="absolute left-4 top-4 text-gray-400" />
+            <input 
+              type="text" 
+              placeholder="Masukkan Asal Sekolah" 
+              className="w-full pl-12 pr-4 py-4 rounded-xl border-2 border-gray-300 focus:border-blue-500 focus:outline-none text-lg"
+              value={userData.school}
+              onChange={(e) => setUserData({...userData, school: e.target.value})}
+            />
+          </div>
+          <button 
+            onClick={() => setCurrentPage('home')}
+            disabled={!userData.name || !userData.school}
+            className={`mt-4 flex items-center justify-center gap-2 py-4 rounded-xl text-xl font-bold transition-all duration-300 shadow-xl
+              ${(!userData.name || !userData.school) ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-green-500 hover:bg-green-600 text-white hover:-translate-y-1'}`}
+          >
+            Mulai Belajar <Play size={24} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const HomeMenu = () => (
+    <div className="min-h-screen bg-slate-100 p-8 flex flex-col items-center justify-center">
+      <div className="text-center mb-12">
+        <h2 className="text-4xl font-extrabold text-slate-800 mb-2">Menu Utama MPI</h2>
+        <p className="text-xl text-slate-600">Selamat datang, <span className="font-bold text-blue-600">{userData.name}</span> dari <span className="font-bold">{userData.school}</span>!</p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl w-full">
+        {/* Menu 1 */}
+        <button onClick={() => setCurrentPage('tujuan')} className="group flex flex-col items-center bg-white p-8 rounded-3xl shadow-lg hover:shadow-2xl border-b-8 border-purple-500 hover:-translate-y-2 transition-all">
+          <div className="w-24 h-24 bg-purple-100 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+            <Target size={48} className="text-purple-600" />
+          </div>
+          <h3 className="text-2xl font-bold text-slate-800 mb-2">Tujuan & Panduan</h3>
+          <p className="text-slate-500 text-center">Pahami apa yang akan kita capai dan pelajari hari ini.</p>
+        </button>
+
+        {/* Menu 2 */}
+        <button onClick={() => setCurrentPage('materi')} className="group flex flex-col items-center bg-white p-8 rounded-3xl shadow-lg hover:shadow-2xl border-b-8 border-blue-500 hover:-translate-y-2 transition-all">
+          <div className="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+            <BookOpen size={48} className="text-blue-600" />
+          </div>
+          <h3 className="text-2xl font-bold text-slate-800 mb-2">Rangkuman Materi</h3>
+          <p className="text-slate-500 text-center">Konsep dasar jaring-jaring Prisma, Tabung, Limas, Kerucut.</p>
+        </button>
+
+        {/* Menu 3 */}
+        <button onClick={() => setCurrentPage('petualangan')} className="group flex flex-col items-center bg-white p-8 rounded-3xl shadow-lg hover:shadow-2xl border-b-8 border-orange-500 hover:-translate-y-2 transition-all relative overflow-hidden">
+          <div className="absolute top-4 right-4 bg-orange-100 text-orange-600 px-3 py-1 rounded-full font-bold text-sm">
+            Progress: {calculateTotalProgress()}%
+          </div>
+          <div className="w-24 h-24 bg-orange-100 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+            <Map size={48} className="text-orange-600" />
+          </div>
+          <h3 className="text-2xl font-bold text-slate-800 mb-2">Ayo Berpetualang!</h3>
+          <p className="text-slate-500 text-center">Selesaikan 3 level tantangan HOTS untuk melatih logikamu.</p>
+        </button>
+
+        {/* Menu 4 */}
+        <button onClick={() => setCurrentPage('asesmen')} className="group flex flex-col items-center bg-white p-8 rounded-3xl shadow-lg hover:shadow-2xl border-b-8 border-green-500 hover:-translate-y-2 transition-all">
+          <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+            <Award size={48} className="text-green-600" />
+          </div>
+          <h3 className="text-2xl font-bold text-slate-800 mb-2">Asesmen Sumatif (Proyek)</h3>
+          <p className="text-slate-500 text-center">Tantangan praktik seru untuk menguji pemahaman akhirmu.</p>
+        </button>
+      </div>
+    </div>
+  );
+
+  const TujuanPanduanScreen = () => (
+    <div className="min-h-screen bg-slate-50 p-8 flex flex-col items-center">
+      <div className="w-full max-w-5xl">
+        <button onClick={() => setCurrentPage('home')} className="mb-6 flex items-center gap-2 text-purple-600 font-bold hover:text-purple-800 text-xl bg-purple-100 px-4 py-2 rounded-xl">
+          <ArrowLeft size={24} /> Kembali ke Menu
+        </button>
+        
+        <div className="bg-white rounded-3xl p-10 shadow-xl border-l-8 border-purple-500">
+          <h2 className="text-4xl font-extrabold text-slate-800 mb-8 flex items-center gap-4">
+            <Target className="text-purple-500" size={40} /> Tujuan Pembelajaran
+          </h2>
+          <ul className="space-y-4 mb-12">
+            <li className="flex items-start gap-4 text-xl text-slate-700">
+              <CheckCircle className="text-green-500 flex-shrink-0 mt-1" />
+              <span>Siswa mampu <strong>menganalisis dan merancang</strong> jaring-jaring bangun ruang sisi datar (Prisma) dan sisi lengkung (Tabung, Kerucut), serta Limas.</span>
+            </li>
+            <li className="flex items-start gap-4 text-xl text-slate-700">
+              <CheckCircle className="text-green-500 flex-shrink-0 mt-1" />
+              <span>Siswa mampu <strong>merakit dan membuat ulang</strong> bentuk nyata bangun ruang berdasarkan jaring-jaring yang telah dibuat dengan presisi.</span>
+            </li>
+            <li className="flex items-start gap-4 text-xl text-slate-700">
+              <CheckCircle className="text-green-500 flex-shrink-0 mt-1" />
+              <span>Siswa mampu <strong>menyelesaikan masalah kontekstual (HOTS)</strong> yang berkaitan dengan jaring-jaring bangun ruang dalam kehidupan sehari-hari.</span>
+            </li>
+          </ul>
+
+          <h2 className="text-4xl font-extrabold text-slate-800 mb-8 flex items-center gap-4 border-t-2 pt-8">
+            <BookOpen className="text-purple-500" size={40} /> Panduan Penggunaan MPI
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-slate-100 p-6 rounded-2xl">
+              <h4 className="font-bold text-xl mb-2 text-slate-800">1. Pelajari Materi</h4>
+              <p className="text-slate-600 text-lg">Buka menu 'Rangkuman Materi' untuk menyegarkan ingatanmu tentang konsep jaring-jaring dasar.</p>
+            </div>
+            <div className="bg-slate-100 p-6 rounded-2xl">
+              <h4 className="font-bold text-xl mb-2 text-slate-800">2. Misi Petualangan</h4>
+              <p className="text-slate-600 text-lg">Kamu harus melewati 3 Level secara berurutan. Ketikkan jawaban analisismu pada kolom yang disediakan untuk membuka kunci level selanjutnya.</p>
+            </div>
+            <div className="bg-slate-100 p-6 rounded-2xl">
+              <h4 className="font-bold text-xl mb-2 text-slate-800">3. Interaksi Layar Sentuh</h4>
+              <p className="text-slate-600 text-lg">Gunakan jarimu (jika menggunakan Panel Interaktif) untuk memilih menu dan menggulir halaman.</p>
+            </div>
+            <div className="bg-slate-100 p-6 rounded-2xl">
+              <h4 className="font-bold text-xl mb-2 text-slate-800">4. Asesmen Proyek Akhir</h4>
+              <p className="text-slate-600 text-lg">Setelah petualangan selesai, lihat tantangan proyek di menu Asesmen untuk dikerjakan secara nyata (praktik).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const MateriScreen = () => {
+    const [activeTab, setActiveTab] = useState(MATERI[0]);
+
+    return (
+      <div className="min-h-screen bg-slate-50 p-8 flex flex-col items-center">
+        <div className="w-full max-w-6xl">
+          <button onClick={() => setCurrentPage('home')} className="mb-6 flex items-center gap-2 text-blue-600 font-bold hover:text-blue-800 text-xl bg-blue-100 px-4 py-2 rounded-xl">
+            <ArrowLeft size={24} /> Kembali ke Menu
+          </button>
+          
+          <div className="bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col md:flex-row min-h-[600px]">
+            {/* Sidebar Tabs */}
+            <div className="md:w-1/3 bg-blue-50 p-6 border-r-2 border-blue-100">
+              <h2 className="text-3xl font-extrabold text-blue-800 mb-8">Rangkuman Materi</h2>
+              <div className="flex flex-col gap-4">
+                {MATERI.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveTab(item)}
+                    className={`text-left px-6 py-4 rounded-xl text-xl font-bold transition-all ${
+                      activeTab.id === item.id 
+                        ? 'bg-blue-500 text-white shadow-lg translate-x-2' 
+                        : 'bg-white text-slate-600 hover:bg-blue-100 hover:translate-x-1 border-2 border-transparent'
+                    }`}
+                  >
+                    {item.title}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Content Area */}
+            <div className="md:w-2/3 p-10 flex flex-col justify-center">
+              <h3 className="text-4xl font-extrabold text-slate-800 mb-6">{activeTab.title}</h3>
+              <p className="text-2xl text-slate-600 leading-relaxed mb-8">
+                {activeTab.content}
+              </p>
+              
+              <div className="bg-yellow-50 p-6 rounded-2xl border-2 border-yellow-200">
+                <h4 className="flex items-center gap-2 font-bold text-yellow-700 text-xl mb-2">
+                  <Lightbulb size={24} /> Bayangkan Secara Visual:
+                </h4>
+                <p className="text-xl text-slate-700 italic">
+                  "{activeTab.visual}"
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const PetualanganScreen = () => {
+    // If inside a challenge
+    if (activeChallenge) {
+      const { level, diff } = activeChallenge;
+      const soalData = TANTANGAN[level].soal[diff];
+      const isCompleted = progress[level][diff];
+
+      return (
+        <div className="min-h-screen bg-orange-50 p-8 flex flex-col items-center">
+          <div className="w-full max-w-4xl">
+            <button onClick={backToPetualanganMenu} className="mb-6 flex items-center gap-2 text-orange-600 font-bold hover:text-orange-800 text-xl bg-orange-100 px-4 py-2 rounded-xl">
+              <ArrowLeft size={24} /> Peta Petualangan
+            </button>
+
+            <div className="bg-white rounded-3xl p-10 shadow-xl border-t-8 border-orange-500">
+              <div className="flex justify-between items-center mb-6">
+                <span className="bg-orange-100 text-orange-800 px-4 py-2 rounded-lg font-bold text-lg uppercase tracking-wider">
+                  Level {level} - Tingkat: {diff}
+                </span>
+                {isCompleted && (
+                  <span className="flex items-center gap-2 text-green-600 font-bold text-lg bg-green-100 px-4 py-2 rounded-lg">
+                    <CheckCircle /> Selesai
+                  </span>
+                )}
+              </div>
+
+              <h2 className="text-3xl font-extrabold text-slate-800 mb-6 leading-relaxed">
+                {soalData.pertanyaan}
+              </h2>
+
+              {!showPembahasan && !isCompleted ? (
+                <div className="space-y-4">
+                  <textarea 
+                    className="w-full h-48 p-6 rounded-2xl border-2 border-slate-300 focus:border-orange-500 focus:ring-4 focus:ring-orange-200 text-xl resize-none outline-none"
+                    placeholder="Ketikkan analisis dan alasanmu di sini (Soal HOTS)..."
+                    value={jawabanUser}
+                    onChange={(e) => setJawabanUser(e.target.value)}
+                  ></textarea>
+                  <button 
+                    onClick={handleKumpulkanJawaban}
+                    disabled={jawabanUser.trim() === ''}
+                    className={`w-full py-4 rounded-xl text-2xl font-bold text-white flex items-center justify-center gap-3 transition-all
+                      ${jawabanUser.trim() === '' ? 'bg-slate-300 cursor-not-allowed' : 'bg-orange-500 hover:bg-orange-600 shadow-lg hover:-translate-y-1'}`}
+                  >
+                    Kumpulkan Jawaban <Send size={24} />
+                  </button>
+                </div>
+              ) : (
+                <div className="mt-8 space-y-6">
+                  {jawabanUser && (
+                    <div className="bg-slate-100 p-6 rounded-2xl">
+                      <h4 className="font-bold text-slate-500 mb-2">Jawabanmu:</h4>
+                      <p className="text-xl text-slate-800">{jawabanUser}</p>
+                    </div>
+                  )}
+                  <div className="bg-green-50 border-2 border-green-200 p-8 rounded-2xl">
+                    <h3 className="text-2xl font-bold text-green-700 flex items-center gap-2 mb-4">
+                      <Lightbulb size={32} /> Pembahasan / Konsep Kunci
+                    </h3>
+                    <p className="text-xl text-slate-700 leading-relaxed">
+                      {soalData.kunci}
+                    </p>
+                  </div>
+                  <button 
+                    onClick={backToPetualanganMenu}
+                    className="w-full py-4 rounded-xl text-2xl font-bold text-white bg-blue-500 hover:bg-blue-600 shadow-lg transition-all"
+                  >
+                    Lanjut Berpetualang
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Peta Petualangan (Map view)
+    const totalProgress = calculateTotalProgress();
+    
+    return (
+      <div className="min-h-screen bg-slate-50 p-8 flex flex-col items-center">
+        <div className="w-full max-w-6xl">
+          <div className="flex justify-between items-center mb-6">
+            <button onClick={() => setCurrentPage('home')} className="flex items-center gap-2 text-orange-600 font-bold hover:text-orange-800 text-xl bg-orange-100 px-4 py-2 rounded-xl">
+              <ArrowLeft size={24} /> Kembali ke Menu
+            </button>
+            <div className="bg-white px-6 py-3 rounded-full shadow-md border-2 border-orange-200 font-bold text-xl text-orange-600 flex items-center gap-3">
+              Progress Total: 
+              <div className="w-48 h-4 bg-slate-200 rounded-full overflow-hidden">
+                <div className="h-full bg-green-500 transition-all duration-1000" style={{width: `${totalProgress}%`}}></div>
+              </div>
+              {totalProgress}%
+            </div>
+          </div>
+
+          <div className="text-center mb-10">
+            <h2 className="text-5xl font-extrabold text-slate-800 mb-4">Peta Petualangan Jaring-Jaring</h2>
+            <p className="text-2xl text-slate-600">Selesaikan setiap level dari Mudah hingga Sulit untuk membuka area berikutnya!</p>
+          </div>
+
+          <div className="flex flex-col gap-8">
+            {[1, 2, 3].map((lvl) => {
+              const unlocked = isLevelUnlocked(lvl);
+              const lvlData = TANTANGAN[lvl];
+              const progressLvl = progress[lvl];
+
+              return (
+                <div key={lvl} className={`relative p-8 rounded-3xl shadow-xl transition-all ${unlocked ? 'bg-white border-l-8 border-orange-500' : 'bg-slate-200 border-l-8 border-slate-400 opacity-80'}`}>
+                  {!unlocked && (
+                    <div className="absolute inset-0 bg-slate-200/50 backdrop-blur-[2px] rounded-3xl z-10 flex items-center justify-center">
+                      <div className="bg-slate-800 text-white px-6 py-3 rounded-full font-bold text-xl flex items-center gap-2">
+                        <Lock size={24} /> Selesaikan Level Sebelumnya
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex flex-col md:flex-row md:items-center justify-between mb-6">
+                    <h3 className="text-3xl font-bold text-slate-800 flex items-center gap-3">
+                      <div className={`w-12 h-12 rounded-full flex items-center justify-center text-white ${unlocked ? 'bg-orange-500' : 'bg-slate-400'}`}>
+                        {lvl}
+                      </div>
+                      {lvlData.title}
+                    </h3>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-0">
+                    {['mudah', 'sedang', 'sulit'].map((diff) => {
+                      const isDone = progressLvl[diff];
+                      let colorClass = '';
+                      if (diff === 'mudah') colorClass = 'blue';
+                      if (diff === 'sedang') colorClass = 'yellow';
+                      if (diff === 'sulit') colorClass = 'red';
+
+                      return (
+                        <button 
+                          key={diff}
+                          onClick={() => unlocked && setActiveChallenge({ level: lvl, diff })}
+                          className={`p-6 rounded-2xl flex flex-col items-center justify-center gap-4 transition-all hover:scale-105 border-4
+                            ${isDone ? `bg-${colorClass}-50 border-${colorClass}-500 shadow-lg` : `bg-white border-slate-200 shadow-md`}
+                          `}
+                        >
+                          <div className={`w-16 h-16 rounded-full flex items-center justify-center border-4 
+                            ${isDone ? `bg-${colorClass}-500 border-white text-white` : `bg-slate-100 border-slate-300 text-slate-400`}
+                          `}>
+                            {isDone ? <CheckCircle size={32} /> : <Target size={32} />}
+                          </div>
+                          <span className={`text-2xl font-bold capitalize ${isDone ? `text-${colorClass}-700` : 'text-slate-600'}`}>
+                            {diff}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const AsesmenScreen = () => (
+    <div className="min-h-screen bg-green-50 p-8 flex flex-col items-center justify-center">
+      <div className="w-full max-w-5xl">
+        <button onClick={() => setCurrentPage('home')} className="mb-6 flex items-center gap-2 text-green-700 font-bold hover:text-green-900 text-xl bg-green-200 px-4 py-2 rounded-xl">
+          <ArrowLeft size={24} /> Kembali ke Menu
+        </button>
+        
+        <div className="bg-white rounded-3xl p-10 shadow-2xl border-t-[12px] border-green-500">
+          <div className="flex justify-center mb-6">
+            <div className="bg-green-100 p-6 rounded-full border-4 border-green-500">
+              <Award size={64} className="text-green-600" />
+            </div>
+          </div>
+          
+          <h2 className="text-4xl font-extrabold text-center text-slate-800 mb-4">Proyek Praktik: "Desainer Kemasan Ramah Lingkungan"</h2>
+          <p className="text-2xl text-center text-slate-600 mb-10">Tantangan Asesmen Sumatif (HOTS)</p>
+
+          <div className="bg-slate-50 p-8 rounded-2xl border-2 border-slate-200 mb-8">
+            <h3 className="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <Target className="text-red-500" /> Misi Kamu:
+            </h3>
+            <p className="text-xl text-slate-700 leading-relaxed mb-4">
+              Sebuah perusahaan meminta bantuanmu merancang kemasan untuk produk mereka. Kamu diberikan <strong>1 lembar karton ukuran A3</strong>. Kamu harus membuat <strong>2 model kemasan berbeda</strong> (pilih dari: Prisma, Tabung, Limas, atau Kerucut) menggunakan karton tersebut dengan syarat:
+            </p>
+            <ul className="list-disc pl-8 text-xl text-slate-700 space-y-2 font-medium">
+              <li>Volume kedua kemasan harus semaksimal mungkin.</li>
+              <li>Sisa potongan karton yang tidak terpakai harus seminimal mungkin (Zero Waste concept).</li>
+              <li>Jaring-jaring harus digambar utuh dan dirakit tanpa menggunakan lem tambahan di bagian pinggir utama (gunakan sistem lipat/kuncian selip).</li>
+            </ul>
+          </div>
+
+          <div className="bg-yellow-50 p-8 rounded-2xl border-2 border-yellow-300">
+            <h3 className="text-2xl font-bold text-yellow-800 mb-4 flex items-center gap-2">
+              <Lightbulb className="text-yellow-600" /> Hasil yang Dikumpulkan:
+            </h3>
+            <ol className="list-decimal pl-8 text-xl text-yellow-900 space-y-3">
+              <li>Sketsa rancangan jaring-jaring pada kertas HVS beserta perhitungannya.</li>
+              <li>Dua bentuk bangun ruang kemasan fisik yang sudah dirakit rapi.</li>
+              <li>Presentasikan di depan kelas alasan pemilihan bentuk dan efisiensi kartonmu!</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="font-sans relative overflow-hidden select-none">
+      {/* Floating Fullscreen Toggle - Very useful for IFP */}
+      <button 
+        onClick={toggleFullscreen}
+        className="fixed bottom-6 right-6 z-50 bg-slate-800 text-white p-4 rounded-full shadow-2xl hover:scale-110 transition-transform flex items-center justify-center opacity-70 hover:opacity-100"
+        title="Toggle Fullscreen"
+      >
+        {isFullscreen ? <Minimize size={32} /> : <Maximize size={32} />}
+      </button>
+
+      {/* Router Logic */}
+      {currentPage === 'intro' && <IntroScreen />}
+      {currentPage === 'home' && <HomeMenu />}
+      {currentPage === 'tujuan' && <TujuanPanduanScreen />}
+      {currentPage === 'materi' && <MateriScreen />}
+      {currentPage === 'petualangan' && <PetualanganScreen />}
+      {currentPage === 'asesmen' && <AsesmenScreen />}
+
+    </div>
+  );
+}
